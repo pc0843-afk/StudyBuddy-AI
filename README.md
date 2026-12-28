@@ -1,31 +1,7 @@
-# StudyBuddy AI – AI Study Assistant
+## Internship
 
-StudyBuddy AI is a Python-based study chatbot powered by Google's Gemini API.
+This project was built during the remote [generative AI internship](https://www.skill-me-intern.in/internships/generative-ai?utm_source=github&utm_medium=readme&utm_campaign=project_readme) at [SkillMe](https://www.skill-me-intern.in/?utm_source=github&utm_medium=readme). Each weekly milestone was reviewed and approved by the SkillMe team.
 
-## Features
-- Answers study-related questions.
-- Uses Gemini API for AI-generated responses.
-- Secure API key management using environment variables.
-- Handles API errors.
-- Supports continuous conversation until the user types quit.
+[![SkillMe generative AI internship](https://img.shields.io/static/v1?label=SkillMe&message=generative%20AI%20internship&color=4f46e5)](https://www.skill-me-intern.in/portfolio.html?student_id=4341)
 
-## Technologies
-- Python
-- Google Gemini API
-- google-genai
-- python-dotenv
-
-## Setup
-
-1. Clone this repository.
-2. Install dependencies:
-
-   pip install -r requirements.txt
-
-3. Create a `.env` file and add:
-
-   GEMINI_API_KEY=your_api_key
-
-4. Run:
-
-   python main.py
+Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id=4341
