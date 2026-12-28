@@ -91,7 +91,6 @@ def main():
         print("\nStudyBuddy:", answer, "\n")
 
         conversation.add_message("assistant", answer)
-        conversation.trim_history(max_messages=10)
 
 
 if __name__ == "__main__":

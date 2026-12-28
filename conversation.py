@@ -13,6 +13,7 @@ class Conversation:
             "role": role,
             "content": content
         })
+        self.trim_history(max_messages=10)
 
     def get_history(self):
         return self.messages
@@ -21,6 +22,6 @@ class Conversation:
         system_message = self.messages[0]
         recent_messages = self.messages[1:]
 
-        self.messages = [
-            system_message
-        ] + recent_messages[-max_messages:]
+        self.messages = (
+            [system_message] + recent_messages[-max_messages:]
+        )
