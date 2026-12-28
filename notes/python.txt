@@ -1,0 +1,36 @@
+
+PYTHON PROGRAMMING
+
+Python is a high-level, interpreted programming language known for its simple syntax.
+
+1. Variables:
+Variables store data values.
+Example: name = "Priya", age = 19
+
+2. Data Types:
+int: Integer values
+float: Decimal values
+str: Text values
+bool: True or False
+list: Ordered, mutable collection
+tuple: Ordered, immutable collection
+dict: Key-value pairs
+
+3. Conditional Statements:
+if, elif and else are used for decision-making.
+
+4. Loops:
+for loop iterates over a sequence.
+while loop runs while a condition is true.
+
+5. Functions:
+Functions are reusable blocks of code defined using def.
+
+Example:
+def add(a, b):
+    return a + b
+
+6. Object-Oriented Programming:
+Class is a blueprint for objects.
+Object is an instance of a class.
+Inheritance allows one class to reuse another class's features.

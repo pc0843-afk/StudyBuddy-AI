@@ -1,0 +1,37 @@
+
+DATA STRUCTURES
+
+A data structure is a way of organizing and storing data so it can be accessed and modified efficiently.
+
+1. Array:
+Stores elements in indexed positions.
+Accessing an element by index is generally O(1).
+
+2. Linked List:
+A collection of nodes where each node stores data and a reference to another node.
+
+3. Stack:
+Follows LIFO (Last In, First Out).
+Operations: Push and Pop.
+Example: Undo operation.
+
+4. Queue:
+Follows FIFO (First In, First Out).
+Operations: Enqueue and Dequeue.
+Example: Printer queue.
+
+5. Tree:
+A hierarchical data structure consisting of nodes and edges.
+
+6. Binary Tree:
+A tree in which each node has at most two children.
+
+7. Hash Table:
+Stores key-value pairs and uses a hash function to locate values.
+
+8. Searching:
+Linear Search checks elements one by one.
+Binary Search works on sorted data.
+
+9. Sorting:
+Bubble Sort, Selection Sort, Insertion Sort and Merge Sort.
