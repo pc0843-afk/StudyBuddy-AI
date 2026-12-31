@@ -6,3 +6,4 @@ __pycache__/
 *.pyc
 .cache/
 *.json
+!eval_questions.json

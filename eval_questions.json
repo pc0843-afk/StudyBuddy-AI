@@ -1,0 +1,98 @@
+[
+  {
+    "id": "py-01",
+    "topic": "Python",
+    "question": "What is the difference between a list and a tuple in Python?",
+    "expected_keywords": ["mutable", "immutable", "ordered"],
+    "expected_source": "python.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "py-02",
+    "topic": "Python",
+    "question": "How are functions defined in Python according to my notes?",
+    "expected_keywords": ["def", "reusable"],
+    "expected_source": "python.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "py-03",
+    "topic": "Python",
+    "question": "What is inheritance in Python Object-Oriented Programming?",
+    "expected_keywords": ["class", "reuse"],
+    "expected_source": "python.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ml-01",
+    "topic": "Machine Learning",
+    "question": "What is supervised learning and what are its examples?",
+    "expected_keywords": ["labelled", "spam", "house price"],
+    "expected_source": "machine_learning.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ml-02",
+    "topic": "Machine Learning",
+    "question": "Which algorithm is listed for unsupervised learning?",
+    "expected_keywords": ["K-Means"],
+    "expected_source": "machine_learning.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ml-03",
+    "topic": "Machine Learning",
+    "question": "What is overfitting in machine learning?",
+    "expected_keywords": ["training data", "unseen"],
+    "expected_source": "machine_learning.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ml-04",
+    "topic": "Machine Learning",
+    "question": "How does reinforcement learning work?",
+    "expected_keywords": ["rewards", "penalties", "environment"],
+    "expected_source": "machine_learning.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ds-01",
+    "topic": "Data Structures",
+    "question": "What principle does a stack follow and what are its operations?",
+    "expected_keywords": ["LIFO", "push", "pop"],
+    "expected_source": "data_structures.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ds-02",
+    "topic": "Data Structures",
+    "question": "What principle does a queue follow and give its example from the notes.",
+    "expected_keywords": ["FIFO", "printer"],
+    "expected_source": "data_structures.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ds-03",
+    "topic": "Data Structures",
+    "question": "What is the time complexity for accessing an element by index in an array?",
+    "expected_keywords": ["O(1)"],
+    "expected_source": "data_structures.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "ds-04",
+    "topic": "Data Structures",
+    "question": "What requirement does binary search have?",
+    "expected_keywords": ["sorted"],
+    "expected_source": "data_structures.txt",
+    "expect_fallback": false
+  },
+  {
+    "id": "fb-01",
+    "topic": "Fallback",
+    "question": "Explain quantum computing and qubits.",
+    "expected_keywords": ["not covered"],
+    "expected_source": null,
+    "expect_fallback": true
+  }
+]

@@ -1,37 +1,68 @@
-
 import os
 import json
 import hashlib
+import tempfile
 from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
-
-API_KEY = os.getenv("GEMINI_API_KEY")
-
-if not API_KEY:
-    raise ValueError("GEMINI_API_KEY is missing. Check your .env file.")
-
-client = genai.Client(api_key=API_KEY)
 
 EMBEDDING_MODEL = "gemini-embedding-001"
 NOTES_DIR = "notes"
 CACHE_DIR = ".cache"
 CACHE_FILE = os.path.join(CACHE_DIR, "embeddings.json")
 
+_client = None
+_cache_dirty = False
+
 os.makedirs(CACHE_DIR, exist_ok=True)
 
+
+def _get_client():
+    """Lazily initialize the Gemini client so importing rag never exposes or requires a key."""
+    global _client
+    if _client is not None:
+        return _client
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is missing. Check your .env file.")
+
+    _client = genai.Client(api_key=api_key)
+    return _client
+
+
+def _load_cache():
+    if not os.path.exists(CACHE_FILE):
+        return {}
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
+            return data if isinstance(data, dict) else {}
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
 # Load saved embedding cache
-if os.path.exists(CACHE_FILE):
-    with open(CACHE_FILE, "r", encoding="utf-8") as file:
-        embedding_cache = json.load(file)
-else:
-    embedding_cache = {}
+embedding_cache = _load_cache()
 
 
 def save_cache():
-    with open(CACHE_FILE, "w", encoding="utf-8") as file:
-        json.dump(embedding_cache, file)
+    """Persist the embedding cache atomically to avoid corruption."""
+    global _cache_dirty
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=CACHE_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(embedding_cache, file)
+        os.replace(tmp_path, CACHE_FILE)
+        _cache_dirty = False
+    except OSError:
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 # Split notes into overlapping word chunks
@@ -60,7 +91,8 @@ def chunk_text(text, size=500, overlap=50):
 
 
 # Generate embeddings and cache them
-def embed(text):
+def embed(text, auto_save=True):
+    global _cache_dirty
     cache_key = hashlib.sha256(
         (EMBEDDING_MODEL + text).encode("utf-8")
     ).hexdigest()
@@ -68,7 +100,7 @@ def embed(text):
     if cache_key in embedding_cache:
         return embedding_cache[cache_key]
 
-    response = client.models.embed_content(
+    response = _get_client().models.embed_content(
         model=EMBEDDING_MODEL,
         contents=text
     )
@@ -76,7 +108,9 @@ def embed(text):
     vector = list(response.embeddings[0].values)
 
     embedding_cache[cache_key] = vector
-    save_cache()
+    _cache_dirty = True
+    if auto_save:
+        save_cache()
 
     return vector
 
@@ -94,25 +128,51 @@ def cosine_similarity(a, b):
     return dot_product / (norm_a * norm_b)
 
 
-# Retrieve relevant chunks from notes
-def retrieve(question, top_k=3):
-    all_chunks = []
+def load_notes(notes_dir=NOTES_DIR, extra_notes=None):
+    """Load .txt notes from disk and merge optional in-memory uploaded notes.
 
-    if not os.path.isdir(NOTES_DIR):
-        print("Notes folder not found.")
+    Uploaded notes take precedence if a filename matches an existing note.
+    """
+    documents = {}
+
+    if os.path.isdir(notes_dir):
+        for filename in sorted(os.listdir(notes_dir)):
+            if not filename.lower().endswith(".txt"):
+                continue
+
+            file_path = os.path.join(notes_dir, filename)
+            if not os.path.isfile(file_path):
+                continue
+
+            try:
+                with open(file_path, "r", encoding="utf-8", errors="replace") as file:
+                    text = file.read()
+            except OSError:
+                continue
+
+            if text.strip():
+                documents[filename] = text
+
+    if extra_notes:
+        for filename, text in extra_notes.items():
+            if text and text.strip():
+                documents[filename] = text
+
+    return documents
+
+
+# Retrieve relevant chunks from notes
+def retrieve(question, top_k=3, extra_notes=None, verbose=True):
+    documents = load_notes(NOTES_DIR, extra_notes=extra_notes)
+
+    if not documents:
+        if verbose:
+            print("No study notes found.")
         return []
 
-    for filename in sorted(os.listdir(NOTES_DIR)):
-        if not filename.endswith(".txt"):
-            continue
-
-        file_path = os.path.join(NOTES_DIR, filename)
-
-        with open(file_path, "r", encoding="utf-8") as file:
-            text = file.read()
-
-        chunks = chunk_text(text)
-
+    all_chunks = []
+    for filename in sorted(documents.keys()):
+        chunks = chunk_text(documents[filename])
         for chunk in chunks:
             all_chunks.append({
                 "text": chunk,
@@ -120,16 +180,18 @@ def retrieve(question, top_k=3):
             })
 
     if not all_chunks:
-        print("No study notes found.")
+        if verbose:
+            print("No study notes found.")
         return []
 
-    print(f"Total chunks found: {len(all_chunks)}")
+    if verbose:
+        print(f"Total chunks found: {len(all_chunks)}")
 
-    question_vector = embed(question)
+    question_vector = embed(question, auto_save=False)
     results = []
 
     for chunk in all_chunks:
-        chunk_vector = embed(chunk["text"])
+        chunk_vector = embed(chunk["text"], auto_save=False)
 
         score = cosine_similarity(
             question_vector,
@@ -141,6 +203,9 @@ def retrieve(question, top_k=3):
             "source": chunk["source"],
             "score": score
         })
+
+    if _cache_dirty:
+        save_cache()
 
     results.sort(
         key=lambda item: item["score"],
